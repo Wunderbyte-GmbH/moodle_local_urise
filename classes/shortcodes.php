@@ -548,15 +548,46 @@ class shortcodes {
 
         $table->tabletemplate = 'local_wunderbyte_table/filterview';
 
-        if (!empty($args['customurl'])) {
-            preg_match('/<a\s+href=["\']?([^"\'>]+)["\']?\s+.*?>/i', $args['customurl'], $matches);
-            $baseurl = $matches[1] ?? '';
+        if (!empty($args['customurl']) && $baseurl = self::resolve_customurl((string)$args['customurl'])) {
             $table->define_baseurl($baseurl);
         }
 
         $onlyfilterforcolumns = !empty($args['onlyfilterforcolumns']) ? explode(',', $args['onlyfilterforcolumns']) : [];
 
         return $table->filterouthtml($perpage, true, true, $onlyfilterforcolumns);
+    }
+
+    /**
+     * Get the url of the customurl argument of the filterview shortcode.
+     *
+     * The value is a plain url, e.g. customurl="/course/index.php?categoryid=6". A link is accepted too, the url is
+     * taken from its href then: the filter "Convert URLs into links" turns an absolute url into a link before the
+     * shortcode is processed. Note that filter_shortcodes 1.2.0 and above does not process shortcodes with HTML
+     * in their arguments at all, so on these sites only a relative url reaches this function.
+     *
+     * Only urls of this site are accepted.
+     *
+     * @param string $value value of the customurl argument
+     *
+     * @return moodle_url|null null when there is no valid url of this site
+     *
+     */
+    public static function resolve_customurl(string $value): ?moodle_url {
+        global $CFG;
+
+        if (preg_match('/<a\s+href=["\']?([^"\'>\s]+)/i', $value, $matches)) {
+            $value = $matches[1];
+        }
+
+        // The editor saves & as &amp;.
+        $url = clean_param(trim(html_entity_decode($value, ENT_QUOTES | ENT_HTML5)), PARAM_LOCALURL);
+
+        // A path has to start at the root of the site, as the shortcode can be used on any page.
+        if ($url === '' || (!str_starts_with($url, '/') && !str_starts_with($url, $CFG->wwwroot))) {
+            return null;
+        }
+
+        return new moodle_url($url);
     }
 
     /**
