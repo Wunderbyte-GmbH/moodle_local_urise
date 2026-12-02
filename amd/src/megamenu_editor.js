@@ -24,6 +24,7 @@
 import $ from 'jquery';
 import Ajax from 'core/ajax';
 import Modal from 'core/modal';
+import ModalEvents from 'core/modal_events';
 import ModalForm from 'core_form/modalform';
 import Notification from 'core/notification';
 import SortableList from 'core/sortable_list';
@@ -50,6 +51,7 @@ const FORMS = {
     card: 'local_urise\\form\\megamenu_card_form',
     link: 'local_urise\\form\\megamenu_link_form',
     settings: 'local_urise\\form\\megamenu_settings_form',
+    sync: 'local_urise\\form\\megamenu_sync_form',
 };
 
 /** @var {string} Prefix of the messages exchanged with the preview, see local_urise/megamenu_preview. */
@@ -206,7 +208,7 @@ const edit = async(args) => {
 /**
  * Opens the form of an element.
  *
- * @param {string} formname tab, block, card, link or settings.
+ * @param {string} formname tab, block, card, link, settings or sync.
  * @param {string} jsonpath Path of the element, list or slot.
  * @param {HTMLElement|null} returnFocus
  * @param {Object} extraArgs More arguments for the form, e.g. the type of a new block.
@@ -221,6 +223,15 @@ const openForm = async(formname, jsonpath, returnFocus = null, extraArgs = {}) =
         returnFocus,
     });
     form.addEventListener(form.events.FORM_SUBMITTED, (e) => render(e.detail, !addsTab));
+    if (formname === 'sync') {
+        // Without differences there is nothing to save.
+        form.addEventListener(form.events.LOADED, () => {
+            const modalRoot = form.modal.getRoot();
+            modalRoot.on(ModalEvents.bodyRendered, () => {
+                modalRoot.find('[data-action="save"]').prop('hidden', !modalRoot.find('input[type="checkbox"]').length);
+            });
+        });
+    }
     form.show();
 };
 

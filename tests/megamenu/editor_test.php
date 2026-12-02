@@ -19,7 +19,9 @@ namespace local_urise\megamenu;
 use advanced_testcase;
 use core_external\external_api;
 use local_urise\external\megamenu_edit;
+use local_urise\form\megamenu_block_form;
 use local_urise\form\megamenu_link_form;
+use local_urise\form\megamenu_sync_form;
 use local_urise\form\megamenu_tab_form;
 use mod_booking\customfield\hierarchy_manager;
 use moodle_exception;
@@ -33,6 +35,7 @@ use required_capability_exception;
  * @copyright 2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers \local_urise\megamenu\editor
+ * @covers \local_urise\megamenu\linksync
  * @covers \local_urise\megamenu\menu
  * @covers \local_urise\external\megamenu_edit
  * @covers \local_urise\form\megamenu_form
@@ -652,5 +655,133 @@ final class editor_test extends advanced_testcase {
         $this->assertSame('x8a2be2', $tab['color']);
         $this->assertSame($iconid, $tab['icon']);
         $this->assertSame('Stern', $menu['icons'][$iconid]['name']);
+    }
+
+    /**
+     * Loading links from a filter stores the options of the filter with the block, which makes it comparable.
+     */
+    public function test_block_form_remembers_loaded_filter(): void {
+        $this->setAdminUser();
+        $this->create_filter_field();
+        menu::save($this->menu(), 0, true);
+        $this->assertFalse(editor::export_structure()['tabs'][0]['blocks'][1]['cansync']);
+
+        $formdata = megamenu_block_form::mock_ajax_submit([
+            'path' => json_encode(['tabs', 'phd', 'blocks', 'b2']),
+            'revision' => 1,
+            'type' => 'chips',
+            'loadcolumn' => 'format',
+            'loadall' => 0,
+            'load_format' => ['1', '2'],
+        ]);
+        $form = new megamenu_block_form(null, null, 'post', '', [], true, $formdata);
+        $form->set_data_for_dynamic_submission();
+        $this->assertTrue($form->is_validated());
+        $structure = $form->process_dynamic_submission();
+
+        $block = editor::get(menu::get(true), ['tabs', 'phd', 'blocks', 'b2']);
+        $this->assertSame([['1'], ['2']], array_map(fn($link) => $link['filters']['format'], $block['links']));
+        $this->assertSame(['format' => ['1', '2', '3', '4', '5', '6', '7']], $block['loaded']);
+        $this->assertTrue($structure['tabs'][0]['blocks'][1]['cansync']);
+        // The options that were left out are known, so there is nothing to add.
+        $this->assertSame([], linksync::compare($block)['format']['add']);
+
+        // The dialog of the block names the filter, the loader itself starts empty again.
+        $form = new megamenu_block_form(null, null, 'post', '', [], true, [
+            'path' => json_encode(['tabs', 'phd', 'blocks', 'b2']),
+            'revision' => 2,
+        ]);
+        $form->set_data_for_dynamic_submission();
+        $html = $form->render();
+        $this->assertStringContainsString(get_string('megamenu:loadedfrom', 'local_urise'), $html);
+        $count = get_string('megamenu:loadedcount', 'local_urise', ['linked' => 2, 'total' => 7]);
+        $this->assertStringContainsString('<span class="mm-loaded-filter">Format</span>' . $count, $html);
+        $this->assertStringContainsString(get_string('megamenu:loadmore', 'local_urise'), $html);
+        $this->assertDoesNotMatchRegularExpression('/<option value="format"[^>]*selected/', $html);
+        $form = new megamenu_block_form(null, null, 'post', '', [], true, [
+            'path' => json_encode(['tabs', 'phd', 'blocks', 'b1']),
+            'revision' => 2,
+        ]);
+        $this->assertStringNotContainsString(get_string('megamenu:loadedfrom', 'local_urise'), $form->render());
+    }
+
+    /**
+     * Links loaded from a filter are compared with it: options the filter got since are added, links of
+     * options that are gone are removed and names are adopted, each only if chosen.
+     */
+    public function test_sync_form(): void {
+        $this->setAdminUser();
+        $this->create_filter_field();
+        $labels = filteroptions::get_option_labels('format');
+        $path = ['tabs', 'phd', 'blocks', 'b2'];
+
+        $menu = $this->menu();
+        $links = [
+            ['id' => 'f1', 'label' => $labels['1'], 'filters' => ['format' => ['1']]],
+            ['id' => 'f2', 'label' => ['en' => 'Mixed'], 'filters' => ['format' => ['2']]],
+            ['id' => 'f9', 'label' => ['en' => 'Gone'], 'filters' => ['format' => ['9']]],
+            ['id' => 'f34', 'label' => ['en' => 'Blended'], 'filters' => ['format' => ['3', '4']]],
+        ];
+        foreach ($links as $link) {
+            $menu = editor::upsert($menu, array_merge($path, ['links']), $link + ['type' => 'filter']);
+        }
+        // A filter link alone does not make a block comparable, the filter it was loaded from does.
+        menu::save($menu, 0, true);
+        $this->assertFalse(editor::export_structure()['tabs'][0]['blocks'][1]['cansync']);
+        $block = ['id' => 'b2', 'loaded' => ['format' => ['1', '2', '9']]];
+        $menu = editor::upsert(menu::get(true), ['tabs', 'phd', 'blocks'], $block);
+        menu::save($menu, 1, true);
+        $blocks = editor::export_structure()['tabs'][0]['blocks'];
+        $this->assertFalse($blocks[0]['cansync']);
+        $this->assertTrue($blocks[1]['cansync']);
+
+        // Options 3 and 4 are new, but linked by the link with two values.
+        $differences = linksync::compare(editor::get(menu::get(true), $path))['format'];
+        $this->assertSame([5, 6, 7], array_keys($differences['add']));
+        $this->assertSame(['f9'], array_keys($differences['remove']));
+        $this->assertSame(['f2'], array_keys($differences['rename']));
+        $this->assertSame(
+            ['en' => ['old' => 'Mixed', 'new' => $labels['2']['en']]],
+            $differences['rename']['f2']['changes']
+        );
+
+        $submit = function (array $ticked, int $revision) use ($path): array {
+            $formdata = ['path' => json_encode($path), 'revision' => $revision];
+            // A browser sends 0 for every box that is not ticked.
+            foreach (linksync::compare(editor::get(menu::get(true), $path))['format'] as $kind => $entries) {
+                foreach (is_array($entries) ? array_keys($entries) : [] as $key) {
+                    $name = megamenu_sync_form::field_name($kind, 'format', (string)$key);
+                    $formdata[$name] = (int)in_array((string)$key, $ticked[$kind] ?? [], true);
+                }
+            }
+            $formdata = megamenu_sync_form::mock_ajax_submit($formdata);
+            $form = new megamenu_sync_form(null, null, 'post', '', [], true, $formdata);
+            $form->set_data_for_dynamic_submission();
+            $this->assertTrue($form->is_validated());
+            return $form->process_dynamic_submission();
+        };
+
+        $this->assertSame(3, $submit(['add' => ['5', '7'], 'remove' => ['f9']], 2)['revision']);
+        $block = editor::get(menu::get(true), $path);
+        $this->assertSame(['f1', 'f2', 'f34'], array_slice(array_column($block['links'], 'id'), 0, 3));
+        $this->assertSame(
+            [['5'], ['7']],
+            array_map(fn($link) => $link['filters']['format'], array_slice($block['links'], 3))
+        );
+        $this->assertSame($labels['7'], $block['links'][4]['label']);
+        $this->assertSame(['en' => 'Mixed'], $block['links'][1]['label']);
+
+        // Option 6 was left out and is not offered again.
+        $this->assertSame(['format' => ['1', '2', '3', '4', '5', '6', '7']], $block['loaded']);
+        $differences = linksync::compare($block)['format'];
+        $this->assertSame([[], [], ['f2']], [$differences['add'], $differences['remove'], array_keys($differences['rename'])]);
+
+        // Nothing is saved if nothing changes.
+        $this->assertSame(3, $submit([], 3)['revision']);
+
+        $this->assertSame(4, $submit(['rename' => ['f2']], 3)['revision']);
+        $block = editor::get(menu::get(true), $path);
+        $this->assertSame($labels['2'], $block['links'][1]['label']);
+        $this->assertCount(5, $block['links']);
     }
 }

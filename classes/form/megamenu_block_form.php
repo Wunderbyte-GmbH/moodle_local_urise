@@ -55,6 +55,9 @@ class megamenu_block_form extends megamenu_form {
         // A card row has no links of its own, its cards have.
         $this->add_filter_loader($mform);
         $mform->hideIf('loadcolumn', 'type', 'eq', 'cardrow');
+        if ($mform->elementExists('loadedfrom')) {
+            $mform->hideIf('loadedfrom', 'type', 'eq', 'cardrow');
+        }
     }
 
     /**

@@ -21,6 +21,7 @@ use context_system;
 use core_form\dynamic_form;
 use local_urise\megamenu\editor;
 use local_urise\megamenu\filteroptions;
+use local_urise\megamenu\linksync;
 use local_urise\megamenu\menu;
 use moodle_url;
 use MoodleQuickForm;
@@ -159,8 +160,27 @@ abstract class megamenu_form extends dynamic_form {
         if (empty($columns)) {
             return;
         }
+        // The loader is an action, so what was loaded earlier is shown in a line of its own.
+        $path = $this->get_path();
+        $loaded = linksync::get_loaded_filters($this->is_new($path) ? [] : (editor::get(menu::get(true), $path) ?? []));
+        if (!empty($loaded)) {
+            $lines = [];
+            foreach ($loaded as $filter) {
+                $name = \html_writer::span(s($filter['name']), 'mm-loaded-filter');
+                $lines[] = \html_writer::div($name . get_string('megamenu:loadedcount', 'local_urise', $filter));
+            }
+            $hint = \html_writer::div(get_string('megamenu:loadedfrom_desc', 'local_urise'), 'form-text text-muted');
+            $mform->addElement(
+                'static',
+                'loadedfrom',
+                get_string('megamenu:loadedfrom', 'local_urise'),
+                implode('', $lines) . $hint
+            );
+        }
+
         $names = ['' => get_string('megamenu:loadnone', 'local_urise')] + array_map(fn($column) => $column['name'], $columns);
-        $mform->addElement('select', 'loadcolumn', get_string('megamenu:loadcolumn', 'local_urise'), $names);
+        $label = get_string(empty($loaded) ? 'megamenu:loadcolumn' : 'megamenu:loadmore', 'local_urise');
+        $mform->addElement('select', 'loadcolumn', $label, $names);
         $mform->addHelpButton('loadcolumn', 'megamenu:loadcolumn', 'local_urise');
 
         $mform->addElement('advcheckbox', 'loadall', get_string('megamenu:loadall', 'local_urise'));
@@ -213,6 +233,8 @@ abstract class megamenu_form extends dynamic_form {
     /**
      * Adds loaded links to the links an element already has. A filter that is linked already is skipped.
      *
+     * The options the filter has now are stored with the element, so later ones can be told apart.
+     *
      * @param array $menu
      * @param array $path Path the form was opened with.
      * @param array $item
@@ -223,7 +245,9 @@ abstract class megamenu_form extends dynamic_form {
         if (empty($loaded)) {
             return $item;
         }
-        $links = $this->is_new($path) ? [] : (editor::get($menu, $path)['links'] ?? []);
+        $existing = $this->is_new($path) ? [] : (editor::get($menu, $path) ?? []);
+        $links = $existing['links'] ?? [];
+        $item['loaded'] = linksync::remember($existing['loaded'] ?? [], (string)array_key_first($loaded[0]['filters']));
         $known = array_map(fn($link) => json_encode($link['filters'] ?? []), $links);
         foreach ($loaded as $link) {
             if (!in_array(json_encode($link['filters']), $known, true)) {

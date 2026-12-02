@@ -13,6 +13,7 @@ Screen design: Figma "UWI_LeXA_Design", page "Megamenü" (node `6040:19450`), cl
 | Data, storage, export | `classes/megamenu/menu.php` |
 | Editing operations, editor data | `classes/megamenu/editor.php` |
 | Filter values with readable names | `classes/megamenu/filteroptions.php` |
+| Comparing loaded links with their filter | `classes/megamenu/linksync.php`, `classes/form/megamenu_sync_form.php` |
 | Example content from the design | `classes/megamenu/seed.php`, `cli/megamenu.php --seed` |
 | Editor page, preview page | `megamenu.php`, `megamenu_preview.php` |
 | Modal forms | `classes/form/megamenu_*_form.php` |
@@ -36,8 +37,8 @@ The whole menu is one JSON document in the plugin config. There is no database t
 menu  = {schemaversion, revision, enabled, attachurl, catalogueurl, tabs[]}
 tab   = {id, type: overview|panel|link, label{}, link, color, icon, heading{}, intro{}, hint{},
          blocks[], news: {id, kicker{}}|null, cta: link|null, secondarylinks[]}
-block = {id, type: cardrow|linkgrid|chips, title{}, boxed, cards[], links[]}
-card  = {id, title{}, subtitle{}, links[]}
+block = {id, type: cardrow|linkgrid|chips, title{}, boxed, cards[], links[], loaded{column: [values]}}
+card  = {id, title{}, subtitle{}, links[], loaded{column: [values]}}
 link  = {id, type: url|filter|search, label{}, url, filters{column: [values]}, search}
 ```
 
@@ -133,6 +134,14 @@ The editor page has three parts.
   goes to lists of the community that is shown.
 - **Component picker.** "Block hinzufügen" shows each block type rendered with the theme partial
   `theme_lexa/megamenu_block` and example content.
+
+Links loaded from a filter are ordinary links, a snapshot of the filter at that time. Loading stores the
+options the filter had with the block or card (`loaded`). Such a block or card has the button "Mit Filter
+abgleichen". Its dialog lists the options the filter has got since, the links whose option is gone and the
+links named differently from their option; the editor ticks what to apply. Saving the dialog makes all
+current options the known ones, so an option that was left out is not offered again. A filter link added by
+hand does not make a block comparable. The dialog of the block or card names the filters it was loaded from and how many of their options are
+linked; the loader field itself is an action and always starts with "Jetzt nichts laden".
 
 Permission: `local/urise:canedit` (system context).
 

@@ -1226,3 +1226,14 @@ body.local-urise-megamenu-preview-mobile #region-main > div {
 .local-urise-megamenu-preview .mm-preview-label[hidden] {
     display: none;
 }
+
+.mform .mm-loaded-filter {
+    background-color: #e6eff6;
+    border: 1px solid #0063a6;
+    border-radius: 4px;
+    color: #001f33;
+    display: inline-block;
+    font-weight: 600;
+    margin-right: .5rem;
+    padding: .0625rem .5rem;
+}

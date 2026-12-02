@@ -231,6 +231,7 @@ class editor {
                         'path' => self::path($cardpath),
                         'links' => self::export_links($card['links'], array_merge($cardpath, ['links']), $base),
                         'linkspath' => self::path(array_merge($cardpath, ['links'])),
+                        'cansync' => linksync::can_sync($card),
                     ];
                 }
                 $blocks[] = [
@@ -244,6 +245,7 @@ class editor {
                     'cardspath' => self::path(array_merge($blockpath, ['cards'])),
                     'links' => self::export_links($block['links'], array_merge($blockpath, ['links']), $base),
                     'linkspath' => self::path(array_merge($blockpath, ['links'])),
+                    'cansync' => linksync::can_sync($block),
                 ];
             }
 

@@ -31,9 +31,11 @@ use moodle_url;
  * menu  = {schemaversion, revision, enabled, attachurl, catalogueurl, tabs[], icons{}}
  * tab   = {id, type: overview|panel|link, label{}, link|null, color, heading{}, intro{}, hint{},
  *          blocks[], news: {id, kicker{}}|null, cta: link|null, secondarylinks[]}
- * block = {id, type: cardrow|linkgrid|chips, title{}, boxed, cards[], links[]}
- * card  = {id, title{}, subtitle{}, links[]}
+ * block = {id, type: cardrow|linkgrid|chips, title{}, boxed, cards[], links[], loaded{column: [values]}}
+ * card  = {id, title{}, subtitle{}, links[], loaded{column: [values]}}
  * link  = {id, type: url|filter|search, label{}, url, filters{column: [values]}, search}
+ *
+ * loaded holds the options a catalogue filter had when links were loaded from it or last compared with it.
  *
  * Texts ({}) are maps of language code => text, e.g. {"de": "Angebot", "en": "Our offers"}.
  * The link of a tab is the target of its entry in the left column: required for type link,
@@ -263,6 +265,7 @@ class menu {
                 'title' => self::clean_texts($card['title'] ?? []),
                 'subtitle' => self::clean_texts($card['subtitle'] ?? []),
                 'links' => self::normalise_links($card['links'] ?? []),
+                'loaded' => self::clean_filters($card['loaded'] ?? []),
             ];
         }
 
@@ -273,6 +276,7 @@ class menu {
             'boxed' => !empty($block['boxed']),
             'cards' => $cards,
             'links' => self::normalise_links($block['links'] ?? []),
+            'loaded' => self::clean_filters($block['loaded'] ?? []),
         ];
     }
 

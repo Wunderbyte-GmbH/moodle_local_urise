@@ -18,9 +18,11 @@
     @template local_urise/megamenu_editor_links
 
     The links of a block or card in the mega menu editor. Links can be dragged between blocks and cards.
+    Links loaded from a filter can be compared with it.
 
     Example context (json):
     {
+        "path": "[\"tabs\",\"phd\",\"blocks\",\"b1\"]", "cansync": true,
         "linkspath": "[\"tabs\",\"phd\",\"blocks\",\"b1\",\"links\"]",
         "links": [{"id": "l1", "label": "Datenmanagement", "typename": "Suche", "target": "\"Datenmanagement\"",
             "hastarget": true, "path": "[\"tabs\",\"phd\",\"blocks\",\"b1\",\"links\",\"l1\"]"}]
@@ -37,3 +39,8 @@
 <button type="button" class="btn btn-sm btn-link" data-action="mm-edit" data-form="link" data-path="{{linkspath}}">
     {{#pix}}t/add, core{{/pix}} {{#str}}megamenu:addlink, local_urise{{/str}}
 </button>
+{{#cansync}}
+    <button type="button" class="btn btn-sm btn-link" data-action="mm-edit" data-form="sync" data-path="{{path}}">
+        {{#pix}}t/reload, core{{/pix}} {{#str}}megamenu:sync, local_urise{{/str}}
+    </button>
+{{/cansync}}

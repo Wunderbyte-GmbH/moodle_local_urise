@@ -229,17 +229,12 @@ class filteroptions {
     }
 
     /**
-     * Builds one filter link per option of a column, labelled in every installed language.
+     * Returns the options of a column labelled in every installed language.
      *
      * @param string $column
-     * @param array|null $values The options to use, or null for all of them.
-     * @return array Links without ids.
+     * @return array value => [language => label]
      */
-    public static function build_links(string $column, ?array $values = null): array {
-        if (!array_key_exists($column, self::get_loadable_columns())) {
-            return [];
-        }
-
+    public static function get_option_labels(string $column): array {
         $labels = [];
         $previous = force_current_language(current_language());
         foreach (array_keys(get_string_manager()->get_list_of_translations()) as $lang) {
@@ -251,9 +246,23 @@ class filteroptions {
         }
         force_current_language($previous);
         self::reset();
+        return $labels;
+    }
+
+    /**
+     * Builds one filter link per option of a column, labelled in every installed language.
+     *
+     * @param string $column
+     * @param array|null $values The options to use, or null for all of them.
+     * @return array Links without ids.
+     */
+    public static function build_links(string $column, ?array $values = null): array {
+        if (!array_key_exists($column, self::get_loadable_columns())) {
+            return [];
+        }
 
         $links = [];
-        foreach ($labels as $value => $label) {
+        foreach (self::get_option_labels($column) as $value => $label) {
             if ($values !== null && !in_array((string)$value, array_map('strval', $values), true)) {
                 continue;
             }
