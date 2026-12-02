@@ -329,6 +329,7 @@ $string['organisationfilterdefinition_desc'] = "You need to add the filter of hi
 $string['organisationskulturundgleichstellung'] = "Culture and Equality";
 $string['orgauethikwissenschaft'] = "Organisation und Ethik des wissenschaftlichen Arbeitens";
 $string['oskarmorgensterndoctoralschool'] = "Oskar Morgenstern Doctoral School";
+$string['participants'] = 'Participants';
 $string['paymentsaborted'] = 'Aborted payments';
 $string['personalentwicklungundrecruiting'] = "Personnel Development";
 $string['personalwesenundfrauenfoerderung'] = "Human Resources and Gender Equality";
