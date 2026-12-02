@@ -158,7 +158,11 @@ class shortcodes {
             $infinitescrollpage = 0;
         }
 
-        $table = self::inittableforcourses('unifiedview');
+        // Deterministic id per shortcode: the same shortcode with the same arguments always yields the same table id.
+        // Several shortcodes on one page get distinct ids. The sorting of a table is kept in the session under this id,
+        // with a shared id the last shortcode on the page would decide the sorting of all others on the next reload.
+        $tablename = 'unifiedview_' . substr(md5($shortcode . '_' . json_encode($args)), 0, 12) . '_';
+        $table = self::inittableforcourses($tablename);
 
         if (empty($args['reload'])) {
             $args['reload'] = false;
