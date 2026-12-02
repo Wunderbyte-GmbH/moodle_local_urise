@@ -503,6 +503,7 @@ $string['organisationfilterdefinition_desc'] = "Der hierarchische Filter für di
 $string['organisationskulturundgleichstellung'] = "Organisationskultur und Gleichstellung";
 $string['orgauethikwissenschaft'] = "Organisation und Ethik des wissenschaftlichen Arbeitens";
 $string['oskarmorgensterndoctoralschool'] = "Oskar Morgenstern Doctoral School";
+$string['participants'] = 'Teilnehmende';
 $string['paymentsaborted'] = 'Abgebrochene Zahlungen';
 $string['personalentwicklungundrecruiting'] = "Personalentwicklung";
 $string['personalwesenundfrauenfoerderung'] = "Personalwesen und Frauenförderung";
