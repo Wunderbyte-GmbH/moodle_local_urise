@@ -69,7 +69,7 @@
     }
 }}
 
-<div class="mod-booking-card d-flex flex-column list-group-item wunderbyteTableJavascript search-data-element p-0 justify-content-start mod-booking-row"
+<article class="mod-booking-card d-flex flex-column list-group-item wunderbyteTableJavascript search-data-element p-0 justify-content-start mod-booking-row"
 {{#datafields}}
     data-{{key}}="{{value}}"
 {{/datafields}}
@@ -222,7 +222,7 @@
     {{/cardfooter}}
   </div>
   </div>
-</div>
+</article>
 {{^norecords}}
 {{#js}}
   require(['local_urise/easyavailabilitymodal'], function(fn) {
