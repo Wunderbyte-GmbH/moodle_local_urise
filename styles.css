@@ -1101,6 +1101,12 @@ a.booking-card-image-link:hover {
     transform: none;
 }
 
+/* Desktop view of the preview: the frame is as high as its content, so it never scrolls.
+   Replaces the obsolete attribute scrolling="no" of the iframe. */
+body.local-urise-megamenu-preview-desktop {
+    overflow: hidden;
+}
+
 body.local-urise-megamenu-preview-mobile #page,
 body.local-urise-megamenu-preview-mobile #page-content,
 body.local-urise-megamenu-preview-mobile #region-main,
