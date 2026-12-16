@@ -40,6 +40,7 @@ use local_shopping_cart\shopping_cart_credits;
 use local_wunderbyte_table\filters\types\datepicker;
 use local_wunderbyte_table\filters\types\standardfilter;
 use mod_booking\booking;
+use mod_booking\shortcodes_handler;
 use mod_booking\singleton_service;
 use moodle_url;
 
@@ -77,9 +78,9 @@ class shortcodes {
     public static function unifiedlist($shortcode, $args, $content, $env, $next) {
         [$table, $perpage] = self::unifiedview($shortcode, $args, $content, $env, $next, 'local_urise/table_list');
         if (empty($table)) {
-            return get_string('nobookinginstancesselected', 'local_urise');
+            return self::password_warning($shortcode, $args) . get_string('nobookinginstancesselected', 'local_urise');
         }
-        return self::generate_output($args, $table, $perpage);
+        return self::password_warning($shortcode, $args) . self::generate_output($args, $table, $perpage);
     }
 
     /**
@@ -95,9 +96,9 @@ class shortcodes {
     public static function unifiedtextlist($shortcode, $args, $content, $env, $next) {
         [$table, $perpage] = self::unifiedview($shortcode, $args, $content, $env, $next, 'local_urise/table_listtext');
         if (empty($table)) {
-            return get_string('nobookinginstancesselected', 'local_urise');
+            return self::password_warning($shortcode, $args) . get_string('nobookinginstancesselected', 'local_urise');
         }
-        return self::generate_output($args, $table, $perpage);
+        return self::password_warning($shortcode, $args) . self::generate_output($args, $table, $perpage);
     }
 
     /**
@@ -114,9 +115,9 @@ class shortcodes {
     public static function unifiedcards($shortcode, $args, $content, $env, $next) {
         [$table, $perpage] = self::unifiedview($shortcode, $args, $content, $env, $next, 'local_urise/table_card');
         if (empty($table)) {
-            return get_string('nobookinginstancesselected', 'local_urise');
+            return self::password_warning($shortcode, $args) . get_string('nobookinginstancesselected', 'local_urise');
         }
-        return self::generate_output($args, $table, $perpage);
+        return self::password_warning($shortcode, $args) . self::generate_output($args, $table, $perpage);
     }
 
     /**
@@ -329,7 +330,7 @@ class shortcodes {
         $bookingids = array_filter($bookingids, fn($a) => !empty($a));
 
         if (empty($bookingids)) {
-            return get_string('nobookinginstancesselected', 'local_urise');
+            return self::password_warning($shortcode, $args) . get_string('nobookinginstancesselected', 'local_urise');
         }
 
         if (!isset($args['image']) || !$showimage = ($args['image'])) {
@@ -421,7 +422,7 @@ class shortcodes {
 
         $table->define_cache('mod_booking', 'mybookingoptionstable');
 
-        return self::generate_output($args, $table, $perpage);
+        return self::password_warning($shortcode, $args) . self::generate_output($args, $table, $perpage);
     }
 
     /**
@@ -449,7 +450,7 @@ class shortcodes {
         $bookingids = array_filter($bookingids, fn($a) => !empty($a));
 
         if (empty($bookingids)) {
-            return get_string('nobookinginstancesselected', 'local_urise');
+            return self::password_warning($shortcode, $args) . get_string('nobookinginstancesselected', 'local_urise');
         }
 
         if (!isset($args['category']) || !$category = ($args['category'])) {
@@ -522,7 +523,7 @@ class shortcodes {
         $table->showfilterontop = $args['filterontop'];
         $table->showfilterbutton = false;
 
-        return self::generate_output($args, $table, $perpage);
+        return self::password_warning($shortcode, $args) . self::generate_output($args, $table, $perpage);
     }
 
     /**
@@ -553,7 +554,7 @@ class shortcodes {
 
         $onlyfilterforcolumns = !empty($args['onlyfilterforcolumns']) ? explode(',', $args['onlyfilterforcolumns']) : [];
 
-        return $table->filterouthtml($perpage, true, true, $onlyfilterforcolumns);
+        return self::password_warning($shortcode, $args) . $table->filterouthtml($perpage, true, true, $onlyfilterforcolumns);
     }
 
     /**
@@ -616,7 +617,7 @@ class shortcodes {
         $table->add_subcolumns('header', ['coursestarttime']);
         $table->add_classes_to_subcolumns('main', ['columnclass' => 'text-primary mt-3'], ['text']);
 
-        return $table->calendarouthtml($perpage, true, true);
+        return self::password_warning($shortcode, $args) . $table->calendarouthtml($perpage, true, true);
     }
 
     /**
@@ -1739,5 +1740,20 @@ class shortcodes {
                     '',
                     $table
                 );
+    }
+
+    /**
+     * Warning for admins that the shortcode is used without the shortcode password of mod_booking.
+     *
+     * Shortcodes will only work with the argument "password" in a future version. Until then the
+     * shortcode is rendered as before and admins see this warning above it. mod_booking decides
+     * whether and to whom it is shown, see shortcodes_handler::missing_password_warning().
+     *
+     * @param mixed $shortcode name of the shortcode
+     * @param mixed $args arguments of the shortcode
+     * @return string the HTML of the warning, or an empty string
+     */
+    private static function password_warning($shortcode, $args): string {
+        return shortcodes_handler::missing_password_warning((string)$shortcode, is_array($args) ? $args : []);
     }
 }

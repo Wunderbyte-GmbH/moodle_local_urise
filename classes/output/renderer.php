@@ -20,7 +20,6 @@ use mod_booking\output\bookingoption_description;
 use mod_booking\output\renderer as OutputRenderer;
 use plugin_renderer_base;
 
-
 /**
  * A custom renderer class that extends the plugin_renderer_base and is used by the booking module.
  *

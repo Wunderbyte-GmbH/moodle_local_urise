@@ -408,6 +408,11 @@ class megamenu_tab_form extends megamenu_form {
     private function get_news_options(): array {
         global $DB;
 
+        // Without the plugin local_wb_news there are no news to choose from, only "None".
+        if (!menu::news_plugin_installed()) {
+            return [];
+        }
+
         $records = $DB->get_records_sql(
             "SELECT n.id, n.headline, i.name
                FROM {local_wb_news} n

@@ -424,7 +424,7 @@ class editor {
         global $DB;
 
         $ids = array_filter(array_map(fn($tab) => $tab['news']['id'] ?? 0, $tabs));
-        if (empty($ids)) {
+        if (empty($ids) || !menu::news_plugin_installed()) {
             return [];
         }
         $headlines = [];

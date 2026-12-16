@@ -15,6 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace local_urise\table;
+
 use mod_booking\booking_answers\booking_answers;
 
 defined('MOODLE_INTERNAL') || die();
@@ -91,7 +92,8 @@ class urise_table extends wunderbyte_table {
     public function set_display_options(array $displayoptions) {
 
         // Units, e.g. "(UE: 1,3)".
-        if (isset($displayoptions['showunits'])) { // Do not use empty here!!
+        // Do not use empty() here: an explicit false must be told apart from "not set".
+        if (isset($displayoptions['showunits'])) {
             $this->displayoptions['showunits'] = (bool) $displayoptions['showunits'];
             // We need this for mustache tow work.
             if (!$this->displayoptions['showunits']) {
@@ -100,7 +102,8 @@ class urise_table extends wunderbyte_table {
         }
 
         // Max. answers.
-        if (!isset($displayoptions['showmaxanwers'])) { // Do not use empty here!!
+        // Do not use empty() here: an explicit false must be told apart from "not set".
+        if (!isset($displayoptions['showmaxanwers'])) {
             $this->displayoptions['showmaxanwers'] = true; // Max. answers are shown by default.
         } else {
             $this->displayoptions['showmaxanwers'] = (bool) $displayoptions['showmaxanwers'];

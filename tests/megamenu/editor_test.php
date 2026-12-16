@@ -17,6 +17,7 @@
 namespace local_urise\megamenu;
 
 use advanced_testcase;
+use core_component;
 use core_external\external_api;
 use local_urise\external\megamenu_edit;
 use local_urise\form\megamenu_block_form;
@@ -440,6 +441,10 @@ final class editor_test extends advanced_testcase {
      * @return int The id of the field.
      */
     private function create_competence_field(): int {
+        // The field type comes from an optional plugin.
+        if (!array_key_exists('dynamicformat', core_component::get_plugin_list('customfield'))) {
+            $this->markTestSkipped('The plugin customfield_dynamicformat is not installed.');
+        }
         $generator = $this->getDataGenerator()->get_plugin_generator('core_customfield');
         $category = $generator->create_category(['component' => 'mod_booking', 'area' => 'booking']);
         $field = $generator->create_field([

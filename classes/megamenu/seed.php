@@ -189,7 +189,14 @@ class seed {
                         $chips('leaders'),
                     ]
                 ),
-                self::community('staff', 'Allgemeines Universitätspersonal', 'General university staff', 'green', 'employee', 69, '',
+                self::community(
+                    'staff',
+                    'Allgemeines Universitätspersonal',
+                    'General university staff',
+                    'green',
+                    'employee',
+                    69,
+                    '',
                     [
                         self::linkgrid('staff-topics', '', '', false, [
                             'Future Work Skills',

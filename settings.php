@@ -29,12 +29,12 @@ global $DB;
 
 if ($hassiteconfig) {
     // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedIf
+    // phpcs:ignore moodle.Commenting.TodoComment.MissingInfoInline
+    // TODO: Define the plugin settings page - {@link https://docs.moodle.org/dev/Admin_settings}.
 
-     // TODO: Define the plugin settings page - {@link https://docs.moodle.org/dev/Admin_settings}.
-
-     $settings = new admin_settingpage('urise', '');
-     $ADMIN->add('localplugins', new admin_category('local_urise', get_string('pluginname', 'local_urise')));
-     $ADMIN->add('local_urise', $settings);
+    $settings = new admin_settingpage('urise', '');
+    $ADMIN->add('localplugins', new admin_category('local_urise', get_string('pluginname', 'local_urise')));
+    $ADMIN->add('local_urise', $settings);
 
     if ($ADMIN->fulltree) {
         $settings->add(

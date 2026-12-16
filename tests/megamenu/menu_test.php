@@ -198,6 +198,11 @@ final class menu_test extends advanced_testcase {
      */
     public function test_export_for_template(): void {
         global $DB;
+
+        // The news card shows a news item of the optional plugin local_wb_news.
+        if (!menu::news_plugin_installed()) {
+            $this->markTestSkipped('The plugin local_wb_news is not installed.');
+        }
         force_current_language('de');
 
         $instanceid = $DB->insert_record('local_wb_news_instance', (object)[
@@ -261,6 +266,33 @@ final class menu_test extends advanced_testcase {
         $this->assertSame('https://example.com/image.jpg', $paneltab['news']['image']);
         $this->assertStringContainsString('/local/wb_news/newsview.php', $paneltab['news']['url']);
         $this->assertNotSame('', $paneltab['news']['date']);
+    }
+
+    /**
+     * Without the optional plugin local_wb_news the menu is exported without news cards, also for a
+     * tab that still has a news item chosen. Its tables do not exist then, so nothing may read them.
+     */
+    public function test_export_without_news_plugin(): void {
+        force_current_language('de');
+        $this->setAdminUser();
+
+        // Like on a site where the plugin was never installed (or was uninstalled again).
+        unset_config('version', 'local_wb_news');
+        $this->assertFalse(menu::news_plugin_installed());
+
+        $panel = $this->panel('phd');
+        $panel['news'] = ['id' => 123];
+        menu::save(['enabled' => true, 'tabs' => [$panel]], 0);
+
+        $export = menu::export_for_template();
+        $this->assertSame('PhD', $export['tabs'][0]['label']);
+        $this->assertEmpty($export['tabs'][0]['news']);
+        // The editor lists the tab without the headline of a news item.
+        $structure = editor::export_structure();
+        $this->assertSame('phd', $structure['tabs'][0]['id']);
+
+        set_config('version', 2026010100, 'local_wb_news');
+        $this->assertTrue(menu::news_plugin_installed());
     }
 
     /**
