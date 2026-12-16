@@ -22,6 +22,7 @@ jobs:
         moodle-plugin-ci add-plugin --branch main Wunderbyte-GmbH/moodle-tool_mocktesttime
         moodle-plugin-ci add-plugin --branch main Wunderbyte-GmbH/moodle-customfield_dynamicformat
         moodle-plugin-ci add-plugin --branch main Wunderbyte-GmbH/moodle-local_wb_news
+        moodle-plugin-ci add-plugin --branch master branchup/moodle-filter_shortcodes
 
       mustache_ignore_names: 'table_listtext_row.mustache,transactions_list.mustache,col_availableplaces.mustache,table_list_row.mustache'
 

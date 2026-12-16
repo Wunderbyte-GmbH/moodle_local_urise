@@ -26,6 +26,7 @@
 namespace local_urise;
 
 use advanced_testcase;
+use core_component;
 use mod_booking\shortcodes_handler;
 
 /**
@@ -136,6 +137,10 @@ final class shortcodes_password_warning_test extends advanced_testcase {
      * shortcode in a text shows it.
      */
     public function test_shortcodes_rendered_by_pages_show_no_warning(): void {
+        // Without the filter, a shortcode in a text stays text.
+        if (!array_key_exists('shortcodes', core_component::get_plugin_list('filter'))) {
+            $this->markTestSkipped('The plugin filter_shortcodes is not installed.');
+        }
         filter_set_global_state('shortcodes', TEXTFILTER_ON);
         $this->setAdminUser();
 
