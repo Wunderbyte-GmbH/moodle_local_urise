@@ -20,6 +20,8 @@ jobs:
         moodle-plugin-ci add-plugin --branch MOODLE_405_DEV Wunderbyte-GmbH/moodle-mod_booking
         moodle-plugin-ci add-plugin --branch MOODLE_405_DEV Wunderbyte-GmbH/moodle-local_entities
         moodle-plugin-ci add-plugin --branch main Wunderbyte-GmbH/moodle-tool_mocktesttime
+        moodle-plugin-ci add-plugin --branch main Wunderbyte-GmbH/moodle-customfield_dynamicformat
+        moodle-plugin-ci add-plugin --branch main Wunderbyte-GmbH/moodle-local_wb_news
 
       mustache_ignore_names: 'table_listtext_row.mustache,transactions_list.mustache,col_availableplaces.mustache,table_list_row.mustache'
 

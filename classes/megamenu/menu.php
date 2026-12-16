@@ -535,6 +535,10 @@ class menu {
     private static function load_news(array $tabs): array {
         global $DB;
 
+        if (!self::news_plugin_installed()) {
+            return [];
+        }
+
         $ids = [];
         foreach ($tabs as $tab) {
             if (!empty($tab['news']['id'])) {
@@ -551,6 +555,17 @@ class menu {
             '',
             'id, instanceid, headline, bgimage, btnlink, timecreated'
         );
+    }
+
+    /**
+     * Whether the plugin local_wb_news is installed. It is optional: the news card of a tab shows one
+     * of its news items. Without the plugin its tables do not exist, so nothing may read them.
+     *
+     * @return bool
+     */
+    public static function news_plugin_installed(): bool {
+        // The version of a plugin is stored when it is installed, a plugin that is only on disk has none.
+        return !empty(get_config('local_wb_news', 'version'));
     }
 
     /**
