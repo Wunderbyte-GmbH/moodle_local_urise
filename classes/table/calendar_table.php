@@ -15,6 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace local_urise\table;
+
 use local_urise\shortcodes;
 
 defined('MOODLE_INTERNAL') || die();

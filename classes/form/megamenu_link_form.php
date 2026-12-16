@@ -15,6 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace local_urise\form;
+
 use local_urise\megamenu\editor;
 use local_urise\megamenu\filteroptions;
 use local_urise\megamenu\menu;

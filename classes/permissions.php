@@ -17,6 +17,7 @@
 namespace local_urise;
 
 use context;
+
 /**
  * Helper functions for payment stuff.
  *

@@ -56,6 +56,7 @@ class urise_transactions_table extends wunderbyte_table {
      * @return string
      */
     public function col_status($values) {
+        // phpcs:ignore moodle.Commenting.TodoComment.MissingInfoInline
         // TODO: Comment cases.
         switch ($values->status) {
             case 0:
