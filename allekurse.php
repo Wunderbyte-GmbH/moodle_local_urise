@@ -21,6 +21,9 @@
  * @copyright 2024 Georg Maißer <info@wunderbyte.at>
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+use mod_booking\shortcodes_handler;
+
 // phpcs:ignore moodle.Files.RequireLogin.Missing
 require_once(__DIR__ . '/../../config.php');
 
@@ -51,21 +54,21 @@ echo $OUTPUT->header();
 
 switch ($type) {
     case 'karten':
-        echo format_text(
+        echo shortcodes_handler::render_trusted(
             "[unifiedcards filter=1 search=1 sort=1 sortby=text
             sortorder=asc perpage=6 requirelogin=false all=true initcourses=false]",
             FORMAT_HTML
         );
         break;
     case 'grid':
-        echo format_text(
+        echo shortcodes_handler::render_trusted(
             "[allekursegrid filter=1 search=1 sort=1 sortby=text sortorder=asc requirelogin=false]",
             FORMAT_HTML
         );
         break;
     case 'liste':
     default:
-        echo format_text(
+        echo shortcodes_handler::render_trusted(
             "[unifiedlist filter=1 search=1 sort=1 sortby=text sortorder=asc perpage=6 requirelogin=false all=true]",
             FORMAT_HTML
         );

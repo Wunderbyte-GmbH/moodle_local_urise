@@ -27,6 +27,7 @@
 use local_shopping_cart\form\dynamic_select_users;
 use local_shopping_cart\shopping_cart;
 use mod_booking\singleton_service;
+use mod_booking\shortcodes_handler;
 
 require_once(__DIR__ . '/../../config.php');
 // No guest autologin.
@@ -129,7 +130,7 @@ echo '<div class="background d-flex justify-content-center align-items-center">
                </div>
                </div>';
 
-echo format_text("[unifiedmybookingslist cards=1 sort=1 filter=1 filterontop=1 all=true]", FORMAT_HTML);
+echo shortcodes_handler::render_trusted("[unifiedmybookingslist cards=1 sort=1 filter=1 filterontop=1 all=true]", FORMAT_HTML);
 
 $sql = "SELECT id
         FROM {local_shopping_cart_history}
