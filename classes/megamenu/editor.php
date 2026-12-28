@@ -179,6 +179,43 @@ class editor {
     }
 
     /**
+     * Copies a block with everything in it to the end of a list of blocks, e.g. of another tab.
+     *
+     * @param array $menu
+     * @param array $path Path of the block.
+     * @param array $targetlistpath Path of the list to copy it to.
+     * @return array The menu.
+     */
+    public static function copy(array $menu, array $path, array $targetlistpath): array {
+        if (count($path) < 2 || $path[count($path) - 2] !== 'blocks' || end($targetlistpath) !== 'blocks') {
+            throw new moodle_exception('megamenu:notfound', 'local_urise');
+        }
+        $item = self::get($menu, $path);
+        if ($item === null) {
+            throw new moodle_exception('megamenu:notfound', 'local_urise');
+        }
+        $target = &self::get_ref($menu, $targetlistpath);
+        $target[] = self::renew_ids($item);
+        return $menu;
+    }
+
+    /**
+     * Gives an element and the elements in its lists new ids.
+     *
+     * @param array $item
+     * @return array
+     */
+    private static function renew_ids(array $item): array {
+        $item['id'] = self::new_id();
+        foreach (self::LISTS as $name) {
+            if (!empty($item[$name]) && is_array($item[$name])) {
+                $item[$name] = array_map(fn($child) => self::renew_ids($child), $item[$name]);
+            }
+        }
+        return $item;
+    }
+
+    /**
      * Returns the index of the element with the id.
      *
      * @param mixed $list

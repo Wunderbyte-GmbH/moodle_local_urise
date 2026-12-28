@@ -132,6 +132,8 @@ The editor page has three parts.
   - Switching communities is synced in both directions.
 - **Structure list.** Elements can be added, edited, deleted and dragged (`core/sortable_list`). Moving only
   goes to lists of the community that is shown.
+  A block can be copied to another community (or its own) with the copy button in its header; the copy gets
+  new ids (`editor::copy()`) and takes the base filter of the community it is copied to.
 - **Component picker.** "Block hinzufügen" shows each block type rendered with the theme partial
   `theme_lexa/megamenu_block` and example content.
 

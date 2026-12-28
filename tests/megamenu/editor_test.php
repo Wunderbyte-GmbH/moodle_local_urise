@@ -139,6 +139,82 @@ final class editor_test extends advanced_testcase {
     }
 
     /**
+     * A block is copied to another tab with everything in it, under new ids.
+     */
+    public function test_copy(): void {
+        $menu = $this->menu();
+        $original = editor::get($menu, ['tabs', 'phd', 'blocks', 'b1']);
+        $menu = editor::copy($menu, ['tabs', 'phd', 'blocks', 'b1'], ['tabs', 'postdocs', 'blocks']);
+
+        $this->assertSame($original, editor::get($menu, ['tabs', 'phd', 'blocks', 'b1']));
+        $blocks = editor::get($menu, ['tabs', 'postdocs'])['blocks'];
+        $this->assertCount(1, $blocks);
+        $copy = $blocks[0];
+        $this->assertNotSame('b1', $copy['id']);
+        $this->assertSame('linkgrid', $copy['type']);
+        $this->assertSame(['Eins', 'Zwei'], array_map(fn($link) => $link['label']['de'], $copy['links']));
+        $this->assertSame(['eins', 'zwei'], array_column($copy['links'], 'search'));
+        $this->assertEmpty(array_intersect(['l1', 'l2'], array_column($copy['links'], 'id')));
+
+        // A copy within the same tab is added at the end.
+        $menu = editor::copy($menu, ['tabs', 'phd', 'blocks', 'b1'], ['tabs', 'phd', 'blocks']);
+        $ids = array_column(editor::get($menu, ['tabs', 'phd'])['blocks'], 'id');
+        $this->assertCount(3, $ids);
+        $this->assertSame(['b1', 'b2'], array_slice($ids, 0, 2));
+        $this->assertCount(3, array_unique($ids));
+        $this->assertSame($menu, menu::normalise($menu));
+
+        // The cards of a block get new ids too.
+        $menu['tabs'][0]['blocks'][] = ['id' => 'b3', 'type' => 'cardrow', 'cards' => [
+            ['id' => 'c1', 'title' => ['de' => 'Karte'], 'links' => [
+                ['id' => 'l3', 'label' => ['de' => 'Drei'], 'type' => 'search', 'search' => 'drei'],
+            ]],
+        ]];
+        $menu = editor::copy(menu::normalise($menu), ['tabs', 'phd', 'blocks', 'b3'], ['tabs', 'postdocs', 'blocks']);
+        $card = editor::get($menu, ['tabs', 'postdocs'])['blocks'][1]['cards'][0];
+        $this->assertSame('Karte', $card['title']['de']);
+        $this->assertNotSame('c1', $card['id']);
+        $this->assertNotSame('l3', $card['links'][0]['id']);
+        $this->assertSame('drei', $card['links'][0]['search']);
+
+        // Only blocks can be copied, and only to blocks.
+        try {
+            editor::copy($menu, ['tabs', 'phd', 'blocks', 'b1', 'links', 'l1'], ['tabs', 'postdocs', 'blocks']);
+            $this->fail('Link copied as a block');
+        } catch (moodle_exception $e) {
+            $this->assertSame('megamenu:notfound', $e->errorcode);
+        }
+        $this->expectException(moodle_exception::class);
+        editor::copy($menu, ['tabs', 'phd', 'blocks', 'b1'], ['tabs']);
+    }
+
+    /**
+     * The web service copies a block to another tab.
+     */
+    public function test_webservice_copy(): void {
+        $this->setAdminUser();
+        menu::save($this->menu(), 0, true);
+
+        $result = megamenu_edit::execute(
+            'copy',
+            1,
+            json_encode(['tabs', 'phd', 'blocks', 'b1']),
+            json_encode(['tabs', 'postdocs', 'blocks'])
+        );
+        external_api::clean_returnvalue(megamenu_edit::execute_returns(), $result);
+        $draft = menu::get(true);
+        $this->assertSame(2, $draft['revision']);
+        $this->assertCount(2, editor::get($draft, ['tabs', 'phd'])['blocks']);
+        $copy = editor::get($draft, ['tabs', 'postdocs'])['blocks'][0];
+        $this->assertSame(['eins', 'zwei'], array_column($copy['links'], 'search'));
+        $this->assertEmpty(editor::get(menu::get(), ['tabs', 'postdocs'])['blocks'] ?? []);
+
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->expectException(required_capability_exception::class);
+        megamenu_edit::execute('copy', 2, json_encode(['tabs', 'phd', 'blocks', 'b1']), json_encode(['tabs', 'postdocs', 'blocks']));
+    }
+
+    /**
      * Edits go to the draft until they are published, and can be discarded.
      */
     public function test_draft_publish_discard(): void {

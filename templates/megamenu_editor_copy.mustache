@@ -1,0 +1,39 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_urise/megamenu_editor_copy
+
+    Lets the editor choose the entry a block is copied to.
+
+    Example context (json):
+    {
+        "name": "Themen: Weitere Schwerpunkte",
+        "targets": [
+            {"label": "PostDocs", "listpath": "[\"tabs\",\"postdocs\",\"blocks\"]", "current": false}
+        ]
+    }
+}}
+<p>{{#str}}megamenu:copyinfo, local_urise, {{name}}{{/str}}</p>
+<ul class="list-unstyled mb-0" data-region="mm-copytargets">
+    {{#targets}}
+        <li class="mb-2">
+            <button type="button" class="btn btn-outline-secondary btn-block w-100 text-left text-start" data-action="mm-copyto" data-listpath="{{listpath}}" data-label="{{label}}">
+                {{label}}{{#current}} <small class="text-muted">· {{#str}}megamenu:copycurrent, local_urise{{/str}}</small>{{/current}}
+            </button>
+        </li>
+    {{/targets}}
+</ul>
