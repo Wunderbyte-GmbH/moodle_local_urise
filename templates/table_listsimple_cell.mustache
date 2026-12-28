@@ -1,0 +1,28 @@
+{{!
+    This file is part of Moodle - http://moodle.mt-2 text-center/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_urise/table_listsimple_cell
+    One column of a row in the compact list. A column without a value takes no space.
+
+    Example context (json):
+    {
+        "key": "umfang",
+        "value": "4 hours",
+        "columniclassbefore": "fa fa-clock-o fa-fw"
+    }
+}}
+<div class="urise-simplelist-cell {{key}}{{#columnclass}} {{.}}{{/columnclass}}"{{^value}} hidden{{/value}}{{#columnalt}} title="{{.}}"{{/columnalt}}>
+  {{#columniclassbefore}}<i class="urise-simplelist-icon {{.}}" aria-hidden="true"></i>{{/columniclassbefore}}
+  <div class="urise-simplelist-value{{#columnvalueclass}} {{.}}{{/columnvalueclass}}">{{{value}}}</div>
+</div>

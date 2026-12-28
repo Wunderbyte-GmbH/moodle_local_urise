@@ -1,0 +1,70 @@
+{{!
+    This file is part of Moodle - http://moodle.mt-2 text-center/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_urise/table_listsimple_row
+    One booking option as a row of the compact list. Every area lists the columns the table put into it.
+
+    Example context (json):
+    {
+        "optionid": [{"value": "1"}],
+        "listtitle": [{"key": "text", "value": "Title"}],
+        "listmeta": [{"key": "organisation", "value": "Organisation"}],
+        "listchips": [{"key": "kompetenzen", "value": "Competence"}],
+        "liststatus": [{"key": "bookings", "value": "3 / 10"}],
+        "listfacts": [{"key": "umfang", "value": "4 hours", "columniclassbefore": "fa fa-clock-o fa-fw"}],
+        "listactions": [{"key": "course", "value": "More"}]
+    }
+}}
+<article class="urise-simplelist-row wunderbyteTableJavascript search-data-element mod-booking-row foroptionid-{{#optionid}}{{#value}}{{.}}{{/value}}{{/optionid}}"
+{{#datafields}}
+    data-{{key}}="{{value}}"
+{{/datafields}}
+{{#ariasection}}
+    aria-label="{{value}}"
+{{/ariasection}}
+>
+  <div class="urise-simplelist-main">
+    <div class="urise-simplelist-title">
+      {{#listtitle}}{{> local_urise/table_listsimple_cell }}{{/listtitle}}
+    </div>
+    <div class="urise-simplelist-meta">
+      {{#listmeta}}{{> local_urise/table_listsimple_cell }}{{/listmeta}}
+    </div>
+    <div class="urise-simplelist-chips">
+      {{#listchips}}{{> local_urise/table_listsimple_cell }}{{/listchips}}
+    </div>
+  </div>
+  <div class="urise-simplelist-side">
+    <div class="urise-simplelist-status">
+      {{#liststatus}}{{> local_urise/table_listsimple_cell }}{{/liststatus}}
+    </div>
+    <div class="urise-simplelist-facts">
+      {{#listfacts}}{{> local_urise/table_listsimple_cell }}{{/listfacts}}
+    </div>
+    <div class="urise-simplelist-actions">
+      {{#listactions}}{{> local_urise/table_listsimple_cell }}{{/listactions}}
+    </div>
+  </div>
+</article>
+{{#js}}
+{{^norecords}}
+  require(['local_urise/easyavailabilitymodal'], function(fn) {
+    fn.init(
+      '{{#optionid}}{{#value}}{{{value}}}{{/value}}{{/optionid}}',
+      'a.editavailability[data-optionid="{{#optionid}}{{#value}}{{{.}}}{{/value}}{{/optionid}}"]',
+      '{{#str}} editavailabilityanddescription, local_urise {{/str}}',
+    );
+  });
+{{/norecords}}
+{{/js}}

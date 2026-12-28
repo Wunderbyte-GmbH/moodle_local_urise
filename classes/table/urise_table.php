@@ -70,6 +70,9 @@ class urise_table extends wunderbyte_table {
             case 'local_urise/table_listtext':
                 shortcodes::generate_table_for_textlist($table);
                 break;
+            case 'local_urise/table_listsimple':
+                shortcodes::generate_table_for_simplelist($table);
+                break;
             case 'local_urise/table_card':
                 shortcodes::generate_table_for_cards($table);
                 break;
@@ -82,6 +85,25 @@ class urise_table extends wunderbyte_table {
     /** @var array $displayoptions */
     private $displayoptions = [];
 
+    /** @var array $listcolumns columns of the compact list switched on or off by the shortcode, columnname => bool */
+    public $listcolumns = [];
+
+    /** @var string $idsalt keeps tables with the same query but another arrangement apart in the cache */
+    public $idsalt = '';
+
+    /**
+     * The id of the cached table definition is built from the query.
+     * Tables with a salt get their own definition even when the query is the same.
+     *
+     * @return void
+     */
+    public function recreateidstring() {
+        parent::recreateidstring();
+        if ($this->idsalt !== '') {
+            $this->idstring = md5($this->idstring . $this->idsalt);
+        }
+    }
+
     /**
      * Set display options for the table.
      *
@@ -89,6 +111,14 @@ class urise_table extends wunderbyte_table {
      * @return void
      */
     public function set_display_options(array $displayoptions) {
+
+        // Columns of the compact list, e.g. showcolumns="location,teacher" hidecolumns="umfang".
+        foreach (['showcolumns' => true, 'hidecolumns' => false] as $argument => $visible) {
+            $columns = explode(',', (string)($displayoptions[$argument] ?? ''));
+            foreach (array_filter(array_map('trim', $columns)) as $column) {
+                $this->listcolumns[$column] = $visible;
+            }
+        }
 
         // Units, e.g. "(UE: 1,3)".
         if (isset($displayoptions['showunits'])) { // Do not use empty here!!

@@ -1237,3 +1237,370 @@ body.local-urise-megamenu-preview-mobile #region-main > div {
     margin-right: .5rem;
     padding: .0625rem .5rem;
 }
+
+/* Compact list. */
+.urise-simplelist {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+}
+
+.urise-simplelist-row {
+    display: flex;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: -5px 0 10px rgba(0, 0, 0, .02), 5px 0 10px rgba(0, 0, 0, .02), 0 12px 30px rgba(0, 0, 0, .05);
+    color: #242a3a;
+}
+
+.urise-simplelist-main,
+.urise-simplelist-side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 24px;
+}
+
+.urise-simplelist-main {
+    flex: 1 1 0;
+    gap: 20px;
+}
+
+.urise-simplelist-side {
+    flex: 0 0 clamp(300px, 27.6%, 421px);
+    gap: 14px;
+    border-left: 1px solid #e9f0f3;
+}
+
+.urise-simplelist-title,
+.urise-simplelist-meta,
+.urise-simplelist-chips,
+.urise-simplelist-status,
+.urise-simplelist-facts,
+.urise-simplelist-actions {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+/* An area without a visible column takes no space. */
+.urise-simplelist-row :is(.urise-simplelist-title, .urise-simplelist-meta, .urise-simplelist-chips, .urise-simplelist-status,
+.urise-simplelist-facts, .urise-simplelist-actions):not(:has(> .urise-simplelist-cell:not([hidden]))) {
+    display: none;
+}
+
+.urise-simplelist-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.urise-simplelist-cell[hidden] {
+    display: none;
+}
+
+.urise-simplelist-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.urise-simplelist-icon {
+    flex: 0 0 19px;
+    width: 19px;
+    font-size: 16px;
+    line-height: 22px;
+    color: #0063a6;
+}
+
+.urise-simplelist-title {
+    flex-direction: column;
+    gap: 6px;
+}
+
+.urise-simplelist-title .text,
+.urise-simplelist-title .text a {
+    font-size: 22px;
+    line-height: 30px;
+    font-weight: 400;
+    color: #0b131f;
+}
+
+.urise-simplelist-title .description {
+    font-size: 14px;
+    line-height: 18px;
+}
+
+.urise-simplelist-title .description p:last-child {
+    margin-bottom: 0;
+}
+
+.urise-simplelist-meta,
+.urise-simplelist-chips {
+    gap: 10px 20px;
+    font-size: 14px;
+    line-height: 18px;
+}
+
+.urise-simplelist-meta .urise-simplelist-icon,
+.urise-simplelist-chips .urise-simplelist-icon {
+    line-height: 24px;
+}
+
+.urise-simplelist-meta .urise-simplelist-value,
+.urise-simplelist-chips .urise-simplelist-value {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.urise-simplelist .urise-simplelist-value .organization,
+.urise-simplelist .urise-simplelist-value .category {
+    margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+    padding: 3px 7px !important; /* stylelint-disable-line declaration-no-important */
+    border-radius: 100px !important; /* stylelint-disable-line declaration-no-important */
+    font-size: 14px;
+    line-height: 18px;
+    color: #000f1a;
+}
+
+.urise-simplelist .urise-simplelist-value .organization {
+    background-color: #ccebff !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.urise-simplelist .urise-simplelist-value .category {
+    background-color: #d9e1e7 !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.urise-simplelist-status {
+    align-items: center;
+    gap: 12px;
+    min-height: 30px;
+}
+
+.urise-simplelist-status .bookings {
+    margin-left: auto;
+}
+
+/* The theme gives every .bookings a padding for the cards. */
+.urise-simplelist .urise-simplelist-status .urise-simplelist-cell.bookings {
+    padding: 0 !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.urise-simplelist-status .bookings .urise-avail {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 8px !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.urise-simplelist-facts {
+    gap: 14px 10px;
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.urise-simplelist-facts .showdates,
+.urise-simplelist-facts .umfang,
+.urise-simplelist-facts .bookingopeningtime,
+.urise-simplelist-facts .bookingclosingtime {
+    flex: 0 0 100%;
+}
+
+/* The table hands over the columns in the order of its query, the list has its own. */
+.urise-simplelist-meta .organisation,
+.urise-simplelist-status .botags,
+.urise-simplelist-facts .showdates,
+.urise-simplelist-actions .invisibleoption {
+    order: 1;
+}
+
+.urise-simplelist-meta .teacher,
+.urise-simplelist-status .bookings,
+.urise-simplelist-facts .umfang,
+.urise-simplelist-actions .price {
+    order: 2;
+}
+
+.urise-simplelist-meta .location,
+.urise-simplelist-status .action,
+.urise-simplelist-facts .bookingopeningtime,
+.urise-simplelist-actions .course {
+    order: 3;
+}
+
+.urise-simplelist-facts .bookingclosingtime {
+    order: 4;
+}
+
+.urise-simplelist-facts .kurssprache {
+    order: 5;
+}
+
+.urise-simplelist-facts .format {
+    order: 6;
+}
+
+.urise-simplelist-facts .booking-showdates-collapse {
+    margin-top: 0 !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.urise-simplelist-actions {
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.urise-simplelist-actions .price {
+    flex: 0 1 auto;
+}
+
+.urise-simplelist-status .botags .urise-simplelist-value {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.urise-simplelist .urise-table-botag {
+    margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+    padding: 6px 12px !important; /* stylelint-disable-line declaration-no-important */
+    border-radius: 6px !important; /* stylelint-disable-line declaration-no-important */
+    background-color: #811683 !important; /* stylelint-disable-line declaration-no-important */
+    color: #fff;
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+/* Price and button of the booking plugin, side by side at the right edge. */
+.urise-simplelist-actions .price .urise-simplelist-value > div,
+.urise-simplelist-actions .booking-button-area,
+.urise-simplelist-actions .booking-button-area > div {
+    width: auto !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.urise-simplelist-actions .booking-button-area > div {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.urise-simplelist-actions .booking-button-subarea {
+    margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+    padding: 0 !important; /* stylelint-disable-line declaration-no-important */
+    font-size: 20px;
+    line-height: 30px;
+    white-space: nowrap;
+}
+
+.urise-simplelist-actions .booking-button-mainarea,
+.urise-simplelist-actions .course a {
+    justify-content: center;
+    width: auto !important; /* stylelint-disable-line declaration-no-important */
+    min-width: 145px;
+    min-height: 36px;
+    margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+    padding: 8px 16px !important; /* stylelint-disable-line declaration-no-important */
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 500;
+}
+
+/* Head of the compact list: number of results and sorting. */
+.urise-listsimple-container .countlabel-container {
+    margin-bottom: 27px;
+}
+
+.urise-listsimple-body {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-top: 1rem;
+}
+
+.urise-listsimple-container .wb-records-count-label {
+    margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+    padding: 0 !important; /* stylelint-disable-line declaration-no-important */
+    font-size: 26px;
+    line-height: 38px;
+    font-weight: 700;
+    color: #0b131f;
+}
+
+.urise-listsimple-container .urise-simplelist {
+    clear: both;
+}
+
+@media (min-width: 768px) {
+    /* Sorting sits on the line of the number of results. */
+    .urise-listsimple-container .filtermobilewrap {
+        float: right;
+        width: auto !important; /* stylelint-disable-line declaration-no-important */
+        min-height: 38px;
+        margin: 0 0 0 20px !important; /* stylelint-disable-line declaration-no-important */
+        align-items: center;
+    }
+
+    .urise-listsimple-container .filtermobilewrap .wunderbyteTableSelect {
+        margin-right: 0 !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
+@media (max-width: 767.98px) {
+    .urise-listsimple-container .wb-records-count-label {
+        font-size: 20px;
+        line-height: 28px;
+    }
+
+    .urise-listsimple-container .countlabel-container {
+        margin: 16px 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .urise-simplelist-row {
+        flex-direction: column;
+    }
+
+    .urise-simplelist-side {
+        flex-basis: auto;
+        border-left: 0;
+        border-top: 1px solid #e9f0f3;
+    }
+
+    .urise-simplelist-main,
+    .urise-simplelist-side {
+        padding: 16px;
+    }
+
+    .urise-simplelist-main {
+        gap: 12px;
+    }
+
+    .urise-simplelist-title .text,
+    .urise-simplelist-title .text a {
+        font-size: 20px;
+        line-height: 26px;
+    }
+
+    /* Full width buttons are easier to hit with a finger. The theme fixes their height. */
+    .urise-simplelist-actions,
+    .urise-simplelist-actions .price,
+    .urise-simplelist-actions .course,
+    .urise-simplelist-actions .urise-simplelist-value {
+        flex: 1 1 100%;
+    }
+
+    .urise-simplelist-actions .price .urise-simplelist-value > div,
+    .urise-simplelist-actions .booking-button-area,
+    .urise-simplelist-actions .booking-button-area > div {
+        width: 100% !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .urise-simplelist-actions .booking-button-mainarea,
+    .urise-simplelist-actions .course a {
+        flex: 1 1 auto;
+    }
+}

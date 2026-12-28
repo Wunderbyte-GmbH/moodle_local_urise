@@ -42,6 +42,11 @@ $shortcodes = [
         'wraps' => false,
         'description' => 'shortcodes::unifiedtextlist',
     ],
+    'unifiedsimplelist' => [
+        'callback' => 'local_urise\shortcodes::unifiedsimplelist',
+        'wraps' => false,
+        'description' => 'shortcodes::unifiedsimplelist',
+    ],
     'unifiedmybookingslist' => [
         'callback' => 'local_urise\shortcodes::unifiedmybookingslist',
         'wraps' => false,

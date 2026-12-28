@@ -101,6 +101,25 @@ class shortcodes {
     }
 
     /**
+     * Prints out a compact list of bookingoptions, one row per option, without images.
+     * The arguments 'showcolumns' and 'hidecolumns' take comma separated column names.
+     *
+     * @param string $shortcode
+     * @param array $args
+     * @param string|null $content
+     * @param object $env
+     * @param Closure $next
+     * @return string
+     */
+    public static function unifiedsimplelist($shortcode, $args, $content, $env, $next) {
+        [$table, $perpage] = self::unifiedview($shortcode, $args, $content, $env, $next, 'local_urise/table_listsimple');
+        if (empty($table)) {
+            return get_string('nobookinginstancesselected', 'local_urise');
+        }
+        return self::generate_output($args, $table, $perpage);
+    }
+
+    /**
      * Prints out cards of bookingoptions.
      * Arguments can be 'category' or 'perpage'.
      *
@@ -231,6 +250,12 @@ class shortcodes {
         }
         self::set_table_options_from_arguments($table, $args);
 
+        if ($template == 'local_urise/table_listsimple') {
+            // Columns and options are part of the shortcode: no shared table definition with another shortcode
+            // that runs the same query. The uniqueid is built from the arguments of the shortcode.
+            $table->idsalt = $template . $table->uniqueid;
+        }
+
         [$fields, $from, $where, $params, $filter] = self::get_sql_params(
             $context,
             $wherearray,
@@ -264,11 +289,20 @@ class shortcodes {
                 get_string('viewlist', 'local_urise'),
                 $template == 'local_urise/table_list'
             );
-            $table->add_template_to_switcher(
-                'local_urise/table_listtext',
-                get_string('viewtextlist', 'local_urise'),
-                $template == 'local_urise/table_listtext'
-            );
+            if ($template == 'local_urise/table_listsimple') {
+                // In the compact list shortcode the compact list takes the place of the text list.
+                $table->add_template_to_switcher(
+                    'local_urise/table_listsimple',
+                    get_string('viewsimplelist', 'local_urise'),
+                    true
+                );
+            } else {
+                $table->add_template_to_switcher(
+                    'local_urise/table_listtext',
+                    get_string('viewtextlist', 'local_urise'),
+                    $template == 'local_urise/table_listtext'
+                );
+            }
 
             // The table definition is cached once for everybody, so it is always built with the template
             // of the shortcode. The template a user has chosen is applied by the table on every request,
@@ -282,6 +316,9 @@ class shortcodes {
                 break;
             case 'local_urise/table_listtext':
                 self::generate_table_for_textlist($table);
+                break;
+            case 'local_urise/table_listsimple':
+                self::generate_table_for_simplelist($table);
                 break;
             case 'local_urise/table_card':
             default:
@@ -1364,6 +1401,96 @@ class shortcodes {
         unset($table->subcolumns['uriseinfolist']['kompetenzen']);
 
         $table->tabletemplate = 'local_urise/table_listtext';
+        $table->is_downloading('', 'List of booking options');
+    }
+
+    /**
+     * Areas of a row in the compact list with their columns.
+     * The value says if a column is shown without being asked for in 'showcolumns'.
+     *
+     * @return array
+     */
+    public static function simplelist_areas(): array {
+        return [
+            'listtitle' => [
+                'text' => true,
+                'description' => (bool)get_config('local_urise', 'shortcodelists_showdescriptions'),
+            ],
+            'listmeta' => [
+                'organisation' => true,
+                'teacher' => false,
+                'location' => false,
+            ],
+            'listchips' => [
+                'kompetenzen' => true,
+            ],
+            'liststatus' => [
+                'botags' => true,
+                'bookings' => true,
+                'action' => true,
+            ],
+            'listfacts' => [
+                'showdates' => true,
+                'umfang' => true,
+                'kurssprache' => true,
+                'format' => true,
+                'bookingopeningtime' => (bool)get_config('local_urise', 'uriseshortcodesshowbookablefrom'),
+                'bookingclosingtime' => (bool)get_config('local_urise', 'uriseshortcodesshowbookableuntil'),
+            ],
+            'listactions' => [
+                'invisibleoption' => true,
+                'price' => true,
+                'course' => true,
+            ],
+        ];
+    }
+
+    /**
+     * Generate table for the compact list.
+     * Runs again on an already arranged table when a user switches the template, so every area is rebuilt.
+     *
+     * @param urise_table $table
+     * @return void
+     */
+    public static function generate_table_for_simplelist(&$table) {
+        $icons = [
+            'location' => 'fa-solid fa-location-dot fa-fw',
+            'kompetenzen' => 'fa-solid fa-hashtag fa-fw',
+            'teacher' => 'fa-regular fa-user fa-fw',
+            'showdates' => 'fa fa-calendar fa-fw',
+            'umfang' => 'fa fa-clock-o fa-fw',
+            'kurssprache' => 'fa-regular fa-message fa-fw',
+            'format' => 'fa-solid fa-computer fa-fw',
+            'bookingopeningtime' => 'fa fa-forward fa-fw',
+            'bookingclosingtime' => 'fa fa-step-forward fa-fw',
+        ];
+
+        $table->cardsort = true;
+        $table->tabletemplate = 'local_urise/table_listsimple';
+        $table->define_cache('mod_booking', 'bookingoptionstable');
+
+        // We define it here so we can pass it with the mustache template.
+        $table->add_subcolumns('optionid', ['id']);
+        $table->add_subcolumns('ariasection', ['puretext']);
+
+        foreach (self::simplelist_areas() as $area => $columns) {
+            unset($table->subcolumns[$area]);
+            $visible = [];
+            foreach ($columns as $column => $default) {
+                // The title cannot be switched off.
+                if ($column === 'text' || ($table->listcolumns[$column] ?? $default)) {
+                    $visible[] = $column;
+                }
+            }
+            if (empty($visible)) {
+                continue;
+            }
+            $table->add_subcolumns($area, $visible);
+            foreach (array_intersect_key($icons, array_flip($visible)) as $column => $icon) {
+                $table->add_classes_to_subcolumns($area, ['columniclassbefore' => $icon], [$column]);
+            }
+        }
+
         $table->is_downloading('', 'List of booking options');
     }
 
