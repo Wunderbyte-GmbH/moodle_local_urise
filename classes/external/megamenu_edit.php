@@ -40,10 +40,10 @@ class megamenu_edit extends external_api {
      */
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
-            'action' => new external_value(PARAM_ALPHA, 'delete, move, publish or discard'),
+            'action' => new external_value(PARAM_ALPHA, 'delete, move, copy, publish or discard'),
             'revision' => new external_value(PARAM_INT, 'Draft revision the action is based on'),
             'path' => new external_value(PARAM_RAW, 'JSON path of the element', VALUE_DEFAULT, '[]'),
-            'targetpath' => new external_value(PARAM_RAW, 'JSON path of the target list for move', VALUE_DEFAULT, '[]'),
+            'targetpath' => new external_value(PARAM_RAW, 'JSON path of the target list for move and copy', VALUE_DEFAULT, '[]'),
             'position' => new external_value(PARAM_INT, 'Position in the target list for move', VALUE_DEFAULT, 0),
             'selectedtab' => new external_value(PARAM_ALPHANUMEXT, 'Tab to show afterwards', VALUE_DEFAULT, ''),
         ]);
@@ -95,6 +95,10 @@ class megamenu_edit extends external_api {
                 break;
             case 'move':
                 $menu = editor::move(menu::get(true), $path, self::decode_path($targetpath), $position);
+                menu::save($menu, $revision, true);
+                break;
+            case 'copy':
+                $menu = editor::copy(menu::get(true), $path, self::decode_path($targetpath));
                 menu::save($menu, $revision, true);
                 break;
             case 'publish':

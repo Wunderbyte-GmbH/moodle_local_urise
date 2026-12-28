@@ -29,6 +29,7 @@ import ModalForm from 'core_form/modalform';
 import Notification from 'core/notification';
 import SortableList from 'core/sortable_list';
 import Templates from 'core/templates';
+import {add as addToast} from 'core/toast';
 import {getString} from 'core/str';
 
 const SELECTORS = {
@@ -189,9 +190,10 @@ const render = async(structure, keepTab = true) => {
 };
 
 /**
- * Calls the web service for delete, move, publish and discard.
+ * Calls the web service for delete, move, copy, publish and discard.
  *
  * @param {Object} args
+ * @returns {Promise<boolean>} Whether it worked.
  */
 const edit = async(args) => {
     try {
@@ -200,8 +202,10 @@ const edit = async(args) => {
             args: Object.assign({revision: getRevision(), selectedtab: selectedTab}, args),
         }])[0];
         await render(JSON.parse(response.structure));
+        return true;
     } catch (error) {
         Notification.exception(error);
+        return false;
     }
 };
 
@@ -253,6 +257,38 @@ const pickBlock = async(button) => {
         if (pick) {
             modal.destroy();
             openForm('block', button.dataset.path, button, {type: pick.dataset.type, boxed: pick.dataset.boxed});
+        }
+    });
+};
+
+/**
+ * Lets the editor choose the entry a block is copied to.
+ *
+ * @param {HTMLElement} button
+ */
+const copyBlock = async(button) => {
+    const targets = [...root.querySelectorAll(SELECTORS.TABCONTENT)].map((content) => {
+        const list = content.querySelector('[data-listtype="blocks"]');
+        return list ? {
+            label: content.dataset.label,
+            listpath: list.dataset.listpath,
+            current: content.dataset.tab === selectedTab,
+        } : null;
+    }).filter(Boolean);
+    const modal = await Modal.create({
+        title: getString('megamenu:copy', 'local_urise'),
+        body: Templates.render('local_urise/megamenu_editor_copy', {name: button.dataset.name, targets}),
+        show: true,
+        removeOnClose: true,
+    });
+    modal.getRoot()[0].addEventListener('click', async(e) => {
+        const target = e.target.closest('[data-action="mm-copyto"]');
+        if (!target) {
+            return;
+        }
+        modal.destroy();
+        if (await edit({action: 'copy', path: button.dataset.path, targetpath: target.dataset.listpath})) {
+            addToast(await getString('megamenu:copied', 'local_urise', target.dataset.label));
         }
     });
 };
@@ -312,6 +348,9 @@ const handleClick = (e) => {
             break;
         case 'mm-addblock':
             pickBlock(button);
+            break;
+        case 'mm-copy':
+            copyBlock(button);
             break;
         case 'mm-delete':
             confirmDelete(button);

@@ -85,7 +85,7 @@
                 <div class="alert alert-info">{{#str}}megamenu:empty, local_urise{{/str}}</div>
             {{/hastabs}}
             {{#tabs}}
-                <div class="mm-tabcontent" data-region="mm-tabcontent" data-tab="{{id}}" {{^selected}}hidden{{/selected}}>
+                <div class="mm-tabcontent" data-region="mm-tabcontent" data-tab="{{id}}" data-label="{{label}}" {{^selected}}hidden{{/selected}}>
                     <div class="d-flex align-items-center mb-3">
                         <h3 class="h5 m-0">{{label}} <small class="text-muted">· {{typename}}</small></h3>
                         <button type="button" class="btn btn-sm btn-outline-secondary ml-auto ms-auto" data-action="mm-edit" data-form="tab" data-path="{{path}}">
@@ -121,6 +121,9 @@
                                             {{#boxed}}<span class="badge bg-light text-dark border mr-2 me-2">{{#str}}megamenu:boxed, local_urise{{/str}}</span>{{/boxed}}
                                             <button type="button" class="btn btn-sm btn-link p-1" data-action="mm-edit" data-form="block" data-path="{{path}}"
                                                 title="{{#str}}edit{{/str}}">{{#pix}}t/edit, core, {{#str}}edit{{/str}}{{/pix}}</button>
+                                            <button type="button" class="btn btn-sm btn-link p-1" data-action="mm-copy" data-path="{{path}}"
+                                                data-name="{{typename}}{{#title}}: {{title}}{{/title}}"
+                                                title="{{#str}}megamenu:copy, local_urise{{/str}}">{{#pix}}t/copy, core, {{#str}}megamenu:copy, local_urise{{/str}}{{/pix}}</button>
                                             <button type="button" class="btn btn-sm btn-link p-1" data-action="mm-delete" data-path="{{path}}" data-name="{{typename}}"
                                                 title="{{#str}}delete{{/str}}">{{#pix}}t/delete, core, {{#str}}delete{{/str}}{{/pix}}</button>
                                         </div>
